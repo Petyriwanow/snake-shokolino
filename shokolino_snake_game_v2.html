@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Snake Game - Shokolino Ltd.</title>
+  <style>
+    body {background:#fdf6f9;font-family:Arial,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;margin:0;}
+    canvas {background:#fff;border:4px solid #ff6fa8;border-radius:12px;}
+    #score {font-size:24px;font-weight:bold;margin:15px;color:#ff4081;}
+    footer {margin-top:10px;font-size:14px;color:#555;}
+    #joystick {margin-top:20px;display:flex;flex-direction:column;align-items:center;gap:10px;}
+    .row {display:flex;gap:10px;}
+    .btn {width:60px;height:60px;background:#ff6fa8;border:none;border-radius:50%;color:#fff;font-size:24px;font-weight:bold;}
+    #tryAgainBtn {display:none;margin-top:20px;padding:10px 20px;font-size:18px;background:#ff4081;color:white;border:none;border-radius:8px;cursor:pointer;}
+  </style>
+</head>
+<body>
+  <div id="score">Score: 0</div>
+  <canvas id="gameCanvas" width="400" height="400"></canvas>
+  <div id="joystick">
+    <button class="btn" onclick="setDirection({key: 'ArrowUp'})">↑</button>
+    <div class="row">
+      <button class="btn" onclick="setDirection({key: 'ArrowLeft'})">←</button>
+      <button class="btn" onclick="setDirection({key: 'ArrowDown'})">↓</button>
+      <button class="btn" onclick="setDirection({key: 'ArrowRight'})">→</button>
+    </div>
+  </div>
+  <button id="tryAgainBtn" onclick="restartGame()">Try Again</button>
+  <footer>© Shokolino Ltd.</footer>
+
+  <script>
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+    const box = 20; let snake; let direction; let cake; let score; let game;
+    function initGame(){snake=[{x:9*box,y:10*box}];direction=null;cake={x:Math.floor(Math.random()*19+1)*box,y:Math.floor(Math.random()*19+1)*box};score=0;document.getElementById("score").innerText="Score: "+score;document.getElementById("tryAgainBtn").style.display="none";game=setInterval(drawGame,150);}
+    document.addEventListener("keydown",setDirection);
+    function setDirection(e){if(e.key==="ArrowLeft"&&direction!=="RIGHT")direction="LEFT";else if(e.key==="ArrowUp"&&direction!=="DOWN")direction="UP";else if(e.key==="ArrowRight"&&direction!=="LEFT")direction="RIGHT";else if(e.key==="ArrowDown"&&direction!=="UP")direction="DOWN";}
+    function drawGame(){ctx.clearRect(0,0,canvas.width,canvas.height);for(let i=0;i<snake.length;i++){ctx.fillStyle=(i===0)?"#ff4081":"#ffb6c1";ctx.fillRect(snake[i].x,snake[i].y,box,box);ctx.strokeStyle="#fff";ctx.strokeRect(snake[i].x,snake[i].y,box,box);}ctx.font="20px Arial";ctx.fillText("🎂",cake.x+2,cake.y+18);let snakeX=snake[0].x;let snakeY=snake[0].y;if(direction==="LEFT")snakeX-=box;if(direction==="UP")snakeY-=box;if(direction==="RIGHT")snakeX+=box;if(direction==="DOWN")snakeY+=box;if(snakeX===cake.x&&snakeY===cake.y){score++;document.getElementById("score").innerText="Score: "+score;cake={x:Math.floor(Math.random()*19+1)*box,y:Math.floor(Math.random()*19+1)*box};}else{snake.pop();}let newHead={x:snakeX,y:snakeY};if(snakeX<0||snakeY<0||snakeX>=canvas.width||snakeY>=canvas.height||collision(newHead,snake)){clearInterval(game);ctx.fillStyle="#ff4081";ctx.font="30px Arial";ctx.fillText("Game Over",canvas.width/2-70,canvas.height/2);document.getElementById("tryAgainBtn").style.display="block";return;}snake.unshift(newHead);} 
+    function collision(head,array){for(let i=0;i<array.length;i++){if(head.x===array[i].x&&head.y===array[i].y)return true;}return false;}
+    function restartGame(){clearInterval(game);initGame();}
+    initGame();
+  </script>
+</body>
+</html>
